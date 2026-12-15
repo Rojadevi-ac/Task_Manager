@@ -17,13 +17,13 @@ export const LoginPage = () => {
   const navigate = useNavigate();
   const toast = useToast();
 
-  const handleLogin = async (e, customEmail = null, customPassword = null) => {
+  const handleLogin = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    const targetEmail = (customEmail || email).trim().toLowerCase();
-    const targetPassword = customPassword || password;
+    const targetEmail = email.trim().toLowerCase();
+    const targetPassword = password;
 
     try {
       const res = await api.post('/auth/login', { email: targetEmail, password: targetPassword });
@@ -41,10 +41,11 @@ export const LoginPage = () => {
     }
   };
 
-  const handleQuickViewerLogin = () => {
+  const handleAutofillViewer = () => {
     setEmail('viewer@tasks.com');
     setPassword('Password@123');
-    handleLogin(null, 'viewer@tasks.com', 'Password@123');
+    setError('');
+    toast.info('Read-only demo credentials filled. Click Sign In to continue.');
   };
 
   return (
@@ -102,18 +103,14 @@ export const LoginPage = () => {
             Demo
           </span>
         </div>
-        <div className="flex items-center justify-between text-[11px] text-blue-700 dark:text-blue-300 font-mono">
-          <span>viewer@tasks.com</span>
-          <span>Password@123</span>
-        </div>
         <button
           type="button"
-          onClick={handleQuickViewerLogin}
+          onClick={handleAutofillViewer}
           disabled={isLoading}
           className="w-full py-1.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           <Eye className="w-3.5 h-3.5" />
-          <span>Sign In as Viewer (Read-Only)</span>
+          <span>Autofill Viewer Credentials</span>
         </button>
       </div>
 
