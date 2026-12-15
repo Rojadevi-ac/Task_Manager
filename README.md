@@ -156,19 +156,6 @@ npm run dev
 
 ---
 
-## 🔑 Demo Credentials & Team Roster
-
-| Name | Role | Email / Username | Password | Title / Department |
-|---|---|---|---|---|
-| **Roja** | **Super Admin** | `roja@tasks.com` | `Password@123` | Super Admin & VP of Tech *(override via `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`)* |
-| **Sunil** | **Team Manager** | `sunil@tasks.com` | `Password@123` | Team Manager (Product & Sprints) |
-| **Surya** | **Member** | `surya@tasks.com` | `Password@123` | Senior Software Engineer |
-| **Beula** | **Member** | `beula@tasks.com` | `Password@123` | Frontend Developer |
-| **Priya** | **Member** | `priya@tasks.com` | `Password@123` | UI/UX Designer |
-| **Savitha** | **Member** | `savitha@tasks.com` | `Password@123` | QA & Test Engineer |
-| **Naveen** | **Member** | `naveen@tasks.com` | `Password@123` | Backend Developer |
-| **Syed** | **Member** | `syed@tasks.com` | `Password@123` | DevOps Engineer |
-| **Viewer** | **Read-Only Mode** | `viewer@tasks.com` | `Password@123` | Guest / Auditor (View Only) |
 
 ---
 
@@ -178,44 +165,6 @@ npm run dev
 2. **Mobile App Launch (`APP`)**: User onboarding walkthrough, Android push notification sound fix, app store screenshots, release checklist.
 3. **Marketing Campaign (`MKT`)**: Email newsletter announcement, social media promo graphics, Google Analytics tracking.
 4. **Customer Support Portal (`HELP`)**: Searchable FAQ knowledge base, upload size alert fix, live chat widget, satisfaction rating.
-
----
-
-## 🌐 API Overview
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/auth/register` | Create user and organization |
-| `POST` | `/api/auth/login` | Authenticate and obtain JWT access & refresh tokens |
-| `POST` | `/api/auth/refresh` | Refresh access token |
-| `GET` | `/api/workspaces` | Get user workspaces |
-| `GET` | `/api/projects` | Get projects for active workspace with progress metrics |
-| `POST` | `/api/projects` | Create project with key and lead |
-| `GET` | `/api/tasks` | Server-paginated and filtered task list |
-| `POST` | `/api/tasks` | Create task and broadcast Socket.IO event |
-| `PUT` | `/api/tasks/:id/move` | Update task status & order for Kanban board |
-| `POST` | `/api/tasks/:id/comments` | Add threaded comment with @mentions |
-| `POST` | `/api/tasks/:id/attachments`| Upload task attachment |
-| `GET` | `/api/sprints` | List sprints for project/workspace |
-| `POST` | `/api/sprints/:id/start` | Start sprint iteration |
-| `POST` | `/api/sprints/:id/complete`| Close sprint and archive summary |
-| `POST` | `/api/time-tracking/start` | Start live stopwatch timer |
-| `POST` | `/api/time-tracking/stop` | Stop running timer and calculate logged duration |
-| `GET` | `/api/reports/workspace-overview` | Real operational dashboard metrics |
-| `GET` | `/api/reports/export-csv` | Download tasks CSV file |
-| `GET` | `/api/search?q=...` | Global multi-entity search |
-| `GET` | `/api/ai/search?q=...` | Tenant-isolated Hybrid RAG search (BM25 + Gemini Vector RRF) |
-| `POST` | `/api/ai/ask` | Grounded Workspace RAG Q&A with verified task citations |
-| `POST` | `/api/ai/agent/stream` | SSE-streaming Zod tool-calling PM agent with HITL & RBAC |
-| `POST` | `/api/ai/agent/approve` | Execute Human-in-the-Loop approved task mutation |
-| `POST` | `/api/ai/parse-tasks` | Structured meeting notes to task, subtasks & assignee suggestion |
-| `POST` | `/api/ai/check-duplicates` | Semantic duplicate bug detector via cosine similarity |
-| `GET` | `/api/ai/observability` | Token, latency, model-routing & RBAC block telemetry |
-| `POST` | `/api/ai/eval/run` | Run golden retrieval, guardrail & schema evaluation suite |
-| `GET` | `/api/health` | Comprehensive server health, uptime, MongoDB & cron jobs status |
-| `GET` | `/api/admin/jobs/status` | Real-time scheduler metrics & last execution logs (Super Admin) |
-| `POST` | `/api/admin/jobs/run/:jobName` | Trigger specific job manually on-demand (Super Admin) |
-| `POST` | `/api/admin/jobs/run-all` | Trigger all jobs sequentially (Super Admin) |
 
 ---
 
@@ -256,57 +205,6 @@ flowchart LR
     Hybrid --> Eval["Golden Eval Runner (npm run ai:eval)"]
 ```
 
-### Measured Benchmark Results (`npm run ai:eval`)
-
-Evaluated against the seeded `Product Development` workspace using `gemini-3-flash-preview` + `gemini-embedding-001` on `mongodb-memory-server`:
-
-| Metric | Baseline (`$regex`) | TeamFlow Hybrid AI |
-|---|---|---|
-| **Retrieval Recall@5 (12 Golden Queries)** | `0%` | **`100%` (`+100%`)** |
-| **Mean Reciprocal Rank (MRR@5)** | `0.000` | **`1.000`** |
-| **Avg Hybrid Search Latency** | — | **`543 ms`** |
-| **Cross-Workspace Tenant Isolation** | — | **`PASS` (`0` leaks)** |
-| **Prompt-Injection Defense** | — | **`PASS` (delimiters + citation filter)** |
-| **Citation Groundedness** | — | **`100%`** |
-| **Tool Selection & Viewer RBAC Accuracy** | — | **`100%`** |
-| **Zod Structured Output Compliance** | — | **`100%`** |
-
-Run the standalone evaluation benchmark anytime from `server/`:
-```bash
-npm run ai:eval
-```
-
-### Gen AI Engineer Resume Highlights
-* **Multi-Tenant Hybrid RAG Copilot**: Built BM25 + `gemini-embedding-001` vector retrieval fused via Reciprocal Rank Fusion (RRF) with strict `workspaceId` filtering, improving Recall@5 from `0%` (`$regex` baseline) to `100%` (`MRR@5 = 1.000`) at `543 ms` average latency.
-* **HITL Tool-Calling PM Agent & Guardrails**: Engineered an SSE-streaming agent with Zod-validated tool schemas, Human-in-the-Loop mutation approvals, `<task_context>` prompt-injection delimiters, and server-side RBAC enforcement (`100%` tool/RBAC accuracy and `100%` citation groundedness).
-* **LLM Observability, Model Routing & Automated Evals**: Implemented tier-based model routing (`gemini-3.1-flash-lite` vs `gemini-3-flash-preview`), embedding caching, per-workspace token/cost telemetry (`AIExecutionLog`), and a CI-ready evaluation dashboard in the Reports module.
-
-### 2. Timezone Configuration
-All cron jobs honor the configured timezone (default: `Asia/Kolkata` / Indian Standard Time):
-```env
-CRON_TIMEZONE=Asia/Kolkata
-ENABLE_CRON=true
-```
-
-### 3. Idempotency & Duplicate Prevention
-- **Deadline Reminders**: Uses `lastDeadlineNotifiedAt` and checks notification history within 24 hours.
-- **Overdue Detection**: Uses `lastOverdueNotifiedAt` to prevent duplicate alerts on consecutive hourly scans.
-- **Sprint End Reminders**: Uses `lastEndingNotifiedAt` on the `Sprint` model.
-- **Atomic Counters**: Project-specific task numbering (e.g., `WEB-102`) increments atomically using MongoDB `$inc`.
-
-### 4. Running Jobs Locally & CLI Runner
-Run the safe, standalone job runner without waiting for cron triggers:
-```bash
-cd server
-npm run jobs:test
-```
-Or run individual jobs:
-```bash
-npm run jobs:run deadlineReminder
-```
-
----
-
 ## 🚢 Production Deployment
 
 ### Backend (Render / Railway / Fly.io / AWS ECS)
@@ -323,10 +221,6 @@ npm run jobs:run deadlineReminder
 2. Build command: `npm install`
 3. Start command: `node src/server.js`
 
-### Multi-Instance Production Considerations (Horizontal Scaling)
-When scaling horizontally across multiple container instances / replicas:
-- **Dedicated Worker Node**: Set `ENABLE_CRON=true` on exactly one background worker container / dyno, and `ENABLE_CRON=false` on web-facing API containers.
-- **Distributed Locking**: For active-active multi-leader clusters, a distributed lock provider (such as `redlock` with Redis or MongoDB-based leader leases via `agenda`/`bree`) can be integrated into `server/src/jobs/index.js` using the existing modular job wrappers.
 
 ### Frontend (Vercel / Netlify / Cloudflare Pages)
 1. Build command: `npm run build`
@@ -335,5 +229,4 @@ When scaling horizontally across multiple container instances / replicas:
 
 ---
 
-## 📄 License
-MIT License. Built for production-quality engineering teams.
+
