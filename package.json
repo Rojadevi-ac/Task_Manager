@@ -1,0 +1,21 @@
+{
+  "name": "teamflow-saas",
+  "version": "1.0.0",
+  "description": "TeamFlow — Production-Quality Project Management & Team Collaboration SaaS",
+  "scripts": {
+    "server": "npm run dev --prefix server",
+    "client": "npm run dev --prefix client",
+    "seed": "npm run seed --prefix server",
+    "build": "npm run build --prefix client"
+  },
+  "keywords": [
+    "project-management",
+    "mern",
+    "socketio",
+    "kanban",
+    "saas",
+    "collaboration"
+  ],
+  "author": "TeamFlow Engineering",
+  "license": "MIT"
+}
