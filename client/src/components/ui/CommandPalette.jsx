@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
 import { useThemeStore } from '../../store/themeStore';
+import { useAuthStore } from '../../store/authStore';
 import { Search, CheckSquare, Folder, Users, Moon, Sun, Plus, ArrowRight, X } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
@@ -13,6 +14,8 @@ export const CommandPalette = ({ isOpen, onClose, onOpenQuickTask, onAskAi }) =>
   const inputRef = useRef(null);
   const navigate = useNavigate();
   const { theme, toggleTheme } = useThemeStore();
+  const { user } = useAuthStore();
+  const isViewer = user?.role === 'viewer';
 
   useEffect(() => {
     if (isOpen) {
@@ -62,15 +65,19 @@ export const CommandPalette = ({ isOpen, onClose, onOpenQuickTask, onAskAi }) =>
   });
 
   const staticActions = [
-    {
-      id: 'create-task',
-      title: 'Create new task...',
-      icon: <Plus className="w-4 h-4 text-brand-500" />,
-      action: () => {
-        onClose();
-        onOpenQuickTask?.();
-      },
-    },
+    ...(!isViewer
+      ? [
+          {
+            id: 'create-task',
+            title: 'Create new task...',
+            icon: <Plus className="w-4 h-4 text-brand-500" />,
+            action: () => {
+              onClose();
+              onOpenQuickTask?.();
+            },
+          },
+        ]
+      : []),
     {
       id: 'goto-dashboard',
       title: 'Go to Operational Dashboard',

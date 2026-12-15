@@ -12,12 +12,12 @@ const {
   removeWorkspaceMember,
 } = require('../controllers/workspaceController');
 const { protect } = require('../middleware/auth');
-const { requireWorkspaceRole } = require('../middleware/rbac');
+const { requireWorkspaceRole, blockViewerMutations } = require('../middleware/rbac');
 
 router.use(protect);
 
 router.get('/', getWorkspaces);
-router.post('/', createWorkspace);
+router.post('/', blockViewerMutations, createWorkspace);
 // Active Workspace Members Shortcut
 router.get('/members', getWorkspaceMembers);
 

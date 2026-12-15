@@ -2,12 +2,15 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
+import { useAuthStore } from '../../store/authStore';
 import { Dropdown } from '../ui/Dropdown';
 import { Bell, Check, ExternalLink } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '../../utils/cn';
 
 export const NotificationDropdown = () => {
+  const { user } = useAuthStore();
+  const isViewer = user?.role === 'viewer';
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -42,7 +45,7 @@ export const NotificationDropdown = () => {
   });
 
   const handleNotificationClick = (item) => {
-    if (!item.isRead) {
+    if (!item.isRead && !isViewer) {
       markReadMutation.mutate(item._id);
     }
     if (item.link) {
@@ -60,7 +63,7 @@ export const NotificationDropdown = () => {
           title="Notifications"
         >
           <Bell className="w-4 h-4" />
-          {unreadCount > 0 && (
+          {unreadCount > 0 && !isViewer && (
             <span className="absolute top-1 right-1 w-2 h-2 bg-brand-500 rounded-full ring-2 ring-white dark:ring-surface-900" />
           )}
         </button>
@@ -71,13 +74,13 @@ export const NotificationDropdown = () => {
           <span className="text-xs font-semibold text-surface-900 dark:text-surface-100">
             Notifications
           </span>
-          {unreadCount > 0 && (
+          {unreadCount > 0 && !isViewer && (
             <span className="px-1.5 py-0.2 text-[10px] font-mono bg-brand-100 dark:bg-brand-950/60 text-brand-600 dark:text-brand-300 rounded-full font-semibold">
               {unreadCount}
             </span>
           )}
         </div>
-        {unreadCount > 0 && (
+        {unreadCount > 0 && !isViewer && (
           <button
             onClick={() => markAllReadMutation.mutate()}
             className="text-[11px] text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1 font-medium"

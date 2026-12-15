@@ -43,7 +43,7 @@ const AgentPlanSchema = z.object({
 });
 
 const isViewerUser = (user, workspaceRole) =>
-  user?.role === 'viewer' || workspaceRole === 'viewer';
+  user?.role === 'viewer' || workspaceRole === 'viewer' || workspaceRole === 'guest';
 
 const getWorkloadSnapshot = async (workspaceId) => {
   const wsObjId = new mongoose.Types.ObjectId(workspaceId);

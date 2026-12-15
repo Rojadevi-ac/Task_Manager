@@ -10,7 +10,8 @@ import { useToast } from '../ui/Toast';
 import { ChevronDown, Check, Plus, Layers, Building2 } from 'lucide-react';
 
 export const WorkspaceSwitcher = () => {
-  const { activeWorkspace, setActiveWorkspace } = useAuthStore();
+  const { user, activeWorkspace, setActiveWorkspace } = useAuthStore();
+  const isViewer = user?.role === 'viewer';
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newWsName, setNewWsName] = useState('');
   const [newWsDesc, setNewWsDesc] = useState('');
@@ -99,14 +100,18 @@ export const WorkspaceSwitcher = () => {
           })}
         </div>
 
-        <DropdownDivider />
+        {!isViewer && (
+          <>
+            <DropdownDivider />
 
-        <DropdownItem
-          icon={<Plus className="w-3.5 h-3.5 text-brand-500" />}
-          onClick={() => setIsCreateModalOpen(true)}
-        >
-          Create Workspace
-        </DropdownItem>
+            <DropdownItem
+              icon={<Plus className="w-3.5 h-3.5 text-brand-500" />}
+              onClick={() => setIsCreateModalOpen(true)}
+            >
+              Create Workspace
+            </DropdownItem>
+          </>
+        )}
       </Dropdown>
 
       {/* Create Workspace Modal */}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import { useAuthStore } from '../store/authStore';
 import { Button } from '../components/ui/Button';
 import { Avatar } from '../components/ui/Avatar';
 import { useToast } from '../components/ui/Toast';
@@ -21,6 +22,8 @@ import { formatDistanceToNow, format } from 'date-fns';
 import { cn } from '../utils/cn';
 
 export const NotificationsPage = () => {
+  const { user } = useAuthStore();
+  const isViewer = user?.role === 'viewer';
   const [filter, setFilter] = useState('all'); // 'all' | 'unread' | 'read'
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -63,7 +66,7 @@ export const NotificationsPage = () => {
   });
 
   const handleNotificationClick = (item) => {
-    if (!item.isRead) {
+    if (!item.isRead && !isViewer) {
       markReadMutation.mutate(item._id);
     }
     if (item.link) {
@@ -101,7 +104,7 @@ export const NotificationsPage = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          {unreadCount > 0 && (
+          {unreadCount > 0 && !isViewer && (
             <Button
               size="sm"
               variant="outline"

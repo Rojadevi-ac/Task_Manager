@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { useToast } from '../components/ui/Toast';
-import { Eye, EyeOff, Lock, Mail, CheckSquare } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, CheckSquare, ShieldCheck } from 'lucide-react';
 
 export const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -17,13 +17,13 @@ export const LoginPage = () => {
   const navigate = useNavigate();
   const toast = useToast();
 
-  const handleLogin = async (e) => {
+  const handleLogin = async (e, customEmail = null, customPassword = null) => {
     if (e && e.preventDefault) e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    const targetEmail = email.trim().toLowerCase();
-    const targetPassword = password;
+    const targetEmail = (customEmail || email).trim().toLowerCase();
+    const targetPassword = customPassword || password;
 
     try {
       const res = await api.post('/auth/login', { email: targetEmail, password: targetPassword });
@@ -39,6 +39,12 @@ export const LoginPage = () => {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleQuickViewerLogin = () => {
+    setEmail('viewer@tasks.com');
+    setPassword('Password@123');
+    handleLogin(null, 'viewer@tasks.com', 'Password@123');
   };
 
   return (
@@ -84,6 +90,39 @@ export const LoginPage = () => {
           {error}
         </div>
       )}
+
+      {/* Read-Only Demo Access Banner */}
+      <div className="p-3 bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-900/60 rounded-2xl flex flex-col gap-2">
+        <div className="flex items-center justify-between text-xs">
+          <div className="flex items-center gap-1.5 font-semibold text-blue-900 dark:text-blue-200">
+            <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <span>Read-Only Viewer Mode</span>
+          </div>
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-200/60 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 font-bold">
+            Demo
+          </span>
+        </div>
+        <div className="flex items-center justify-between text-[11px] text-blue-700 dark:text-blue-300 font-mono">
+          <span>viewer@tasks.com</span>
+          <span>Password@123</span>
+        </div>
+        <button
+          type="button"
+          onClick={handleQuickViewerLogin}
+          disabled={isLoading}
+          className="w-full py-1.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+        >
+          <Eye className="w-3.5 h-3.5" />
+          <span>Sign In as Viewer (Read-Only)</span>
+        </button>
+      </div>
+
+      <div className="relative flex items-center justify-center my-2">
+        <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
+        <span className="bg-white dark:bg-[#162032] px-2.5 text-[11px] text-slate-400 uppercase tracking-wider font-medium shrink-0">
+          or sign in with email
+        </span>
+      </div>
 
       <form onSubmit={handleLogin} className="space-y-3">
         {/* Email Address */}

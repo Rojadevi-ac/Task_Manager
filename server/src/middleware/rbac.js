@@ -8,7 +8,8 @@ const blockViewerMutations = (req, res, next) => {
 
   const isViewer =
     req.user.role === 'viewer' ||
-    req.workspaceRole === 'viewer';
+    req.workspaceRole === 'viewer' ||
+    req.workspaceRole === 'guest';
 
   const isMutating = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
 
@@ -135,7 +136,8 @@ const requireWorkspaceRole = (...allowedRoles) => {
 
       const isViewer =
         req.user.role === 'viewer' ||
-        membership.role === 'viewer';
+        membership.role === 'viewer' ||
+        membership.role === 'guest';
 
       // Strictly disallow all CRUD write operations for viewers
       if (isViewer && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {

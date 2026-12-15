@@ -324,10 +324,26 @@ const runTestSuite = async () => {
     // 11. Test Admin Job Endpoints & RBAC Protection
     console.log('[11/12] Testing Admin Cron Monitoring Endpoints & RBAC Security...');
     
-    // Viewer should be FORBIDDEN (403)
+    // Viewer should be FORBIDDEN (403) across admin and all CRUD mutations
     const viewerStatusRes = await apiCall('GET', '/api/admin/jobs/status', null, viewerToken);
     if (viewerStatusRes.status !== 403) {
       throw new Error(`Viewer should be forbidden from accessing admin jobs API. Got status: ${viewerStatusRes.status}`);
+    }
+
+    const viewerCrudChecks = [
+      ['POST', '/api/tasks', { title: 'Blocked task', projectId: testProject._id }],
+      ['PUT', `/api/tasks/${testDeadlineTask._id}`, { status: 'completed' }],
+      ['DELETE', `/api/tasks/${testDeadlineTask._id}`, null],
+      ['POST', '/api/projects', { name: 'Blocked Project', key: 'BLK' }],
+      ['POST', '/api/workspaces', { name: 'Blocked Workspace' }],
+      ['PUT', '/api/notifications/read-all', null],
+      ['PUT', '/api/auth/profile', { name: 'Hacked Viewer' }],
+    ];
+    for (const [m, p, body] of viewerCrudChecks) {
+      const r = await apiCall(m, p, body, viewerToken, workspaceId);
+      if (r.status !== 403) {
+        throw new Error(`Expected 403 for Viewer ${m} ${p}, got ${r.status}`);
+      }
     }
 
     // Super Admin should SUCCEED (200)

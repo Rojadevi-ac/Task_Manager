@@ -13,8 +13,8 @@ router.use(protect);
 
 router.get('/', getNotifications);
 router.post('/direct', blockViewerMutations, sendDirectNotification);
-router.put('/read-all', markAllAsRead);
-router.put('/:id/read', markAsRead);
+router.put('/read-all', blockViewerMutations, markAllAsRead);
+router.put('/:id/read', blockViewerMutations, markAsRead);
 
 module.exports = router;
 
