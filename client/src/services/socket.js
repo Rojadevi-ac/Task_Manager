@@ -4,9 +4,31 @@ import { useAuthStore } from '../store/authStore';
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || '/';
 
+const isSocketSupported = () => {
+  if (import.meta.env.VITE_ENABLE_SOCKET === 'false') return false;
+  if (
+    !import.meta.env.VITE_SOCKET_URL &&
+    typeof window !== 'undefined' &&
+    window.location.hostname.endsWith('.vercel.app')
+  ) {
+    return false;
+  }
+  return true;
+};
+
+const noopSocket = {
+  connected: false,
+  on: () => {},
+  off: () => {},
+  emit: () => {},
+  connect: () => {},
+  disconnect: () => {},
+};
+
 let socket = null;
 
 export const getSocket = () => {
+  if (!isSocketSupported()) return noopSocket;
   if (!socket) {
     socket = io(SOCKET_URL, {
       autoConnect: false,

@@ -1,0 +1,5 @@
+uploads/
+test-suite.js
+src/ai/evalRunner.js
+node_modules/
+.env
